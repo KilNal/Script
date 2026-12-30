@@ -16780,56 +16780,119 @@ function Library:Unload()
 end
 
 --//==================================================================//
---//  OBSIDIAN CUSTOM — FROST BLUE SKIN
---//  Fundo preto/azul, bordas com brilho animado (UIGradient),
---//  título 3D com gradiente, botões com profundidade, abas e
---//  watermark estilizadas. Mantém 100% da API original do Obsidian.
+--//  OBSIDIAN CUSTOM — FROST BLUE SKIN v3
+--//  Vidro azul/preto semi-transparente + blur leve, brilho suave,
+--//  título 3D com gradiente, bordas finas e categorias compactas,
+--//  sons de clique / toggle / aba / notificação.
+--//  Mantém 100% da API original do Obsidian.
 --//==================================================================//
 do
-    local TweenService = game:GetService("TweenService")
     local RunService = game:GetService("RunService")
 
     local Skin = {
         -- Se quiser que o ThemeManager/addons mudem as cores, coloque false.
         LockColors = true,
-        -- Fonte forçada em todo o hub (GothamMedium = mais bonita que a Code padrão).
+        -- Fonte forçada em todo o hub.
         LockFont = true,
         Font = Enum.Font.GothamMedium,
+
+        -- Tamanhos da UI (mexa aqui pra deixar ainda menor/maior)
+        Layout = {
+            WindowCorner = 8,         -- canto da janela (original 15)
+            CategoryHeight = 28,      -- altura de cada categoria (original 40)
+            CategoryLabelSize = 13,   -- fonte da categoria (original 16)
+            CategoryGap = 2,          -- espaço entre categorias
+            CategoryPadding = 6,      -- padding cima/baixo da lista
+            CategorySidePadding = 8,  -- padding esquerda/direita da lista
+            CategoryCorner = 6,       -- arredondamento do botão da categoria
+            CategoryLeftPad = 10,     -- padding interno esquerda/direita
+            CategoryVerticalPad = 6,  -- padding interno cima/baixo (ícone = altura - 2x)
+            CategoryLabelOffset = 24, -- onde o texto começa (ícone + espaço)
+        },
+
+        -- Espessura/brilho das bordas (valores menores = mais fino)
+        Border = {
+            WindowThickness = 1,
+            WindowGlowThickness = 2,
+            WindowGlowTransparency = 0.84,
+            TabThickness = 1,
+            TabGlowThickness = 2,
+            TabGlowAlpha = 0.94,
+            ButtonThickness = 1,
+            CardThickness = 1,
+            CardGlowThickness = 2,
+            CardGlowTransparency = 0.88,
+            WatermarkThickness = 1,
+        },
+
+        -- Se outro script colocar borda extra na janela (ex.: hub), desativa.
+        RemoveExtraWindowBorders = true,
 
         Palette = {
             BackgroundColor = Color3.fromRGB(6, 9, 17),
             MainColor = Color3.fromRGB(12, 19, 34),
-            AccentColor = Color3.fromRGB(64, 156, 255),
-            OutlineColor = Color3.fromRGB(30, 52, 92),
-            FontColor = Color3.fromRGB(235, 243, 255),
+            AccentColor = Color3.fromRGB(56, 138, 232),
+            OutlineColor = Color3.fromRGB(28, 48, 86),
+            FontColor = Color3.fromRGB(232, 240, 252),
             DarkColor = Color3.fromRGB(2, 4, 9),
         },
 
+        -- Cores mais suaves (menos "neon", sem estourar pro branco)
         Colors = {
-            BorderLight = Color3.fromRGB(145, 218, 255),
-            BorderMid = Color3.fromRGB(64, 156, 255),
-            BorderDeep = Color3.fromRGB(44, 108, 235),
-            Glow = Color3.fromRGB(70, 165, 255),
-            ButtonBase = Color3.fromRGB(36, 58, 102),
-            ButtonDisabled = Color3.fromRGB(44, 52, 68),
-            CardTop = Color3.fromRGB(19, 32, 58),
-            CardMid = Color3.fromRGB(11, 18, 34),
-            CardBottom = Color3.fromRGB(7, 12, 23),
-            TabTop = Color3.fromRGB(44, 104, 196),
-            TabBottom = Color3.fromRGB(21, 52, 106),
-            SubTabBase = Color3.fromRGB(30, 46, 78),
-            WindowTop = Color3.fromRGB(22, 40, 74),
-            WindowMid = Color3.fromRGB(9, 15, 28),
-            WindowBottom = Color3.fromRGB(4, 7, 13),
-            ContainerBase = Color3.fromRGB(9, 14, 26),
-            SidebarBase = Color3.fromRGB(7, 11, 21),
-            WatermarkBg = Color3.fromRGB(18, 31, 58),
+            BorderLight = Color3.fromRGB(108, 168, 236),
+            BorderMid = Color3.fromRGB(52, 112, 204),
+            BorderDeep = Color3.fromRGB(36, 82, 166),
+            Glow = Color3.fromRGB(48, 116, 214),
+            ButtonBase = Color3.fromRGB(24, 38, 68),
+            ButtonDisabled = Color3.fromRGB(34, 40, 54),
+            CardTop = Color3.fromRGB(20, 34, 60),
+            CardMid = Color3.fromRGB(12, 20, 38),
+            CardBottom = Color3.fromRGB(8, 13, 25),
+            TabTop = Color3.fromRGB(28, 66, 128),
+            TabBottom = Color3.fromRGB(14, 34, 72),
+            SubTabBase = Color3.fromRGB(22, 36, 62),
+            WindowTop = Color3.fromRGB(17, 31, 60),
+            WindowMid = Color3.fromRGB(8, 13, 26),
+            WindowBottom = Color3.fromRGB(4, 6, 12),
+            ContainerBase = Color3.fromRGB(8, 12, 22),
+            SidebarBase = Color3.fromRGB(6, 10, 19),
+            WatermarkBg = Color3.fromRGB(15, 26, 48),
         },
+
+        -- Transparência (vidro). 0 = opaco, 1 = invisível.
+        Glass = {
+            Window = 0.1,
+            Container = 0.5,
+            Sidebar = 0.55,
+            Card = 0.2,
+        },
+
+        -- Blur leve do mundo enquanto a UI está aberta (efeito vidro fosco).
+        BlurEnabled = true,
+        BlurSize = 12,
+
+        -- Sons (todos assets públicos / Open Use)
+        SoundsEnabled = true,
+        SoundsVolume = 1,
+        SoundIds = {
+            Click = { Id = "rbxassetid://15675059323", Volume = 0.5, Speed = 1 },     -- Roblox_UI_Bright_Click
+            Tab = { Id = "rbxassetid://15675032796", Volume = 0.4, Speed = 1 },       -- Roblox_UI_Small_Click
+            ToggleOn = { Id = "rbxassetid://15675032796", Volume = 0.5, Speed = 1.3 },
+            ToggleOff = { Id = "rbxassetid://15675032796", Volume = 0.35, Speed = 0.8 },
+            Notify = { Id = "rbxassetid://9126073001", Volume = 0.55, Speed = 1 },    -- Synth Sparkle Tone (ding)
+        },
+        SoundObjects = {},
 
         Animated = {},
         Styled = setmetatable({}, { __mode = "k" }),
         Outlined = setmetatable({}, { __mode = "k" }),
         Keeps = setmetatable({}, { __mode = "k" }),
+        SoundBound = setmetatable({}, { __mode = "k" }),
+        WindowStrokes = setmetatable({}, { __mode = "k" }),
+
+        Blur = nil,
+        BlurOwned = false,
+        BlurOrig = nil,
     }
 
     Library.FrostSkin = Skin
@@ -16889,7 +16952,130 @@ do
         })
     end
 
-    --// Loop único que gira os gradientes (borda "neon" correndo) ---- //
+    --// Sons ---------------------------------------------------------- //
+    function Skin:SetupSounds()
+        local Gui = Library.ScreenGui
+        if not Gui then
+            return
+        end
+        for Key, Info in pairs(self.SoundIds) do
+            local Snd = self.SoundObjects[Key]
+            if not Snd or not Snd.Parent then
+                Snd = Instance.new("Sound")
+                Snd.Name = "FrostSound_" .. Key
+                Snd.Parent = Gui
+                self.SoundObjects[Key] = Snd
+            end
+            Snd.SoundId = Info.Id
+            Snd.Volume = (Info.Volume or 0.5) * (self.SoundsVolume or 1)
+            Snd.PlaybackSpeed = Info.Speed or 1
+        end
+    end
+
+    function Skin:PlaySound(Name)
+        if not self.SoundsEnabled then
+            return
+        end
+        local Snd = self.SoundObjects[Name]
+        if not Snd or not Snd.Parent then
+            self:SetupSounds()
+            Snd = self.SoundObjects[Name]
+        end
+        if not Snd then
+            return
+        end
+        local Info = self.SoundIds[Name] or {}
+        pcall(function()
+            Snd.Volume = (Info.Volume or 0.5) * (Skin.SoundsVolume or 1)
+            Snd.PlaybackSpeed = Info.Speed or 1
+        end)
+        pcall(function()
+            Snd.TimePosition = 0
+        end)
+        pcall(function()
+            Snd:Play()
+        end)
+    end
+
+    --// Blur (vidro fosco) ------------------------------------------- //
+    function Skin:SetupBlur()
+        if not self.BlurEnabled or self.Blur then
+            return
+        end
+        pcall(function()
+            local Lighting = game:GetService("Lighting")
+            local Existing = nil
+            for _, Desc in ipairs(Lighting:GetChildren()) do
+                if Desc:IsA("BlurEffect") then
+                    Existing = Desc
+                    break
+                end
+            end
+            if Existing then
+                self.Blur = Existing
+                self.BlurOwned = false
+                self.BlurOrig = { Size = Existing.Size, Enabled = Existing.Enabled }
+            else
+                local NewBlur = Instance.new("BlurEffect")
+                NewBlur.Name = "FrostBlueBlur"
+                NewBlur.Size = self.BlurSize
+                NewBlur.Enabled = false
+                NewBlur.Parent = Lighting
+                self.Blur = NewBlur
+                self.BlurOwned = true
+            end
+        end)
+    end
+
+    function Skin:UpdateBlur()
+        if not self.Blur then
+            return
+        end
+        local Main = self.Window and self.Window.MainFrame
+        local Visible = Main ~= nil and Main.Parent ~= nil and Main.Visible == true
+        if self.BlurOwned then
+            if self.Blur.Size ~= self.BlurSize then
+                self.Blur.Size = self.BlurSize
+            end
+            if self.Blur.Enabled ~= Visible then
+                self.Blur.Enabled = Visible
+            end
+        elseif self.BlurOrig then
+            if Visible then
+                if self.Blur.Size ~= self.BlurSize then
+                    self.Blur.Size = self.BlurSize
+                end
+                if not self.Blur.Enabled then
+                    self.Blur.Enabled = true
+                end
+            else
+                if self.Blur.Size ~= self.BlurOrig.Size then
+                    self.Blur.Size = self.BlurOrig.Size
+                end
+                if self.Blur.Enabled ~= self.BlurOrig.Enabled then
+                    self.Blur.Enabled = self.BlurOrig.Enabled
+                end
+            end
+        end
+    end
+
+    function Skin:RestoreBlur()
+        if not self.Blur then
+            return
+        end
+        pcall(function()
+            if self.BlurOwned then
+                self.Blur:Destroy()
+            elseif self.BlurOrig then
+                self.Blur.Size = self.BlurOrig.Size
+                self.Blur.Enabled = self.BlurOrig.Enabled
+            end
+        end)
+        self.Blur = nil
+        self.BlurOrig = nil
+    end
+
+    --// Loop único: girar gradientes + controlar blur --------------- //
     local Clock = 0
     local AnimConnection
     AnimConnection = RunService.RenderStepped:Connect(function(DT)
@@ -16903,6 +17089,9 @@ do
                 table.remove(Skin.Animated, i)
             end
         end
+        if Skin.Blur then
+            pcall(Skin.UpdateBlur, Skin)
+        end
     end)
 
     pcall(function()
@@ -16912,6 +17101,8 @@ do
                 AnimConnection = nil
             end
             table.clear(Skin.Animated)
+            Skin:RestoreBlur()
+            table.clear(Skin.SoundObjects)
         end)
     end)
 
@@ -16946,46 +17137,78 @@ do
         Skin:RefreshAll()
     end
 
+    --// Notify com som ------------------------------------------------- //
+    local OriginalNotify = Library.Notify
+    function Library:Notify(...)
+        local Result = OriginalNotify(self, ...)
+        pcall(function()
+            local Info = select(1, ...)
+            local HasCustomSound
+            if typeof(Info) == "table" then
+                HasCustomSound = Info.SoundId ~= nil
+            else
+                HasCustomSound = select(3, ...) ~= nil
+            end
+            if not HasCustomSound then
+                Skin:PlaySound("Notify")
+            end
+        end)
+        return Result
+    end
+
     --// Borda da janela principal (MainFrame) ------------------------ //
     function Skin:StyleWindowBorder(Frame, OutlineStroke, ShadowStroke)
         if self.Outlined[Frame] then
             return
         end
         self.Outlined[Frame] = true
+        self.WindowStrokes[OutlineStroke] = true
+        if ShadowStroke then
+            self.WindowStrokes[ShadowStroke] = true
+            ShadowStroke.Thickness = 1
+            ShadowStroke.Transparency = 0.35
+        end
 
+        local B = self.Border
         OutlineStroke.Color = Color3.new(1, 1, 1)
-        OutlineStroke.Thickness = 1.5
+        OutlineStroke.Thickness = B.WindowThickness
         local BorderGrad = AddGradient(OutlineStroke, "FrostBorderGradient", ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(70, 160, 255)),
-            ColorSequenceKeypoint.new(0.3, Color3.fromRGB(150, 220, 255)),
-            ColorSequenceKeypoint.new(0.55, Color3.fromRGB(55, 125, 250)),
-            ColorSequenceKeypoint.new(0.8, Color3.fromRGB(130, 205, 255)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(70, 160, 255)),
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(64, 138, 232)),
+            ColorSequenceKeypoint.new(0.3, Color3.fromRGB(112, 178, 242)),
+            ColorSequenceKeypoint.new(0.55, Color3.fromRGB(48, 106, 206)),
+            ColorSequenceKeypoint.new(0.8, Color3.fromRGB(98, 160, 232)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(64, 138, 232)),
         }), 0)
-        Animate(BorderGrad, 45, 0)
+        Animate(BorderGrad, 32, 0)
 
         local Glow = EnsureStroke(Frame, "FrostWindowGlow")
+        self.WindowStrokes[Glow] = true
         Glow.Color = self.Colors.Glow
-        Glow.Thickness = 7
-        Glow.Transparency = 0.4
+        Glow.Thickness = B.WindowGlowThickness
+        Glow.Transparency = B.WindowGlowTransparency
         Glow.ZIndex = 0
         Glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-        local GlowGrad = AddGradient(Glow, "FrostGlowGradient", Gradient2(Color3.fromRGB(90, 180, 255), Color3.fromRGB(45, 115, 255)), 0, NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 0.1),
-            NumberSequenceKeypoint.new(0.5, 0.7),
-            NumberSequenceKeypoint.new(1, 0.1),
+        local GlowGrad = AddGradient(Glow, "FrostGlowGradient", Gradient2(Color3.fromRGB(82, 160, 240), Color3.fromRGB(40, 98, 200)), 0, NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.45),
+            NumberSequenceKeypoint.new(0.5, 0.92),
+            NumberSequenceKeypoint.new(1, 0.45),
         }))
-        Animate(GlowGrad, 45, 180)
+        Animate(GlowGrad, 32, 180)
 
         Keep(Frame, function()
+            local Values = Skin.Border
             OutlineStroke.Color = Color3.new(1, 1, 1)
-            OutlineStroke.Thickness = 1.5
+            OutlineStroke.Thickness = Values.WindowThickness
+            if ShadowStroke then
+                ShadowStroke.Thickness = 1
+            end
             Glow.Color = Skin.Colors.Glow
-            Glow.Transparency = 0.4
+            Glow.Thickness = Values.WindowGlowThickness
+            Glow.Transparency = Values.WindowGlowTransparency
         end)
     end
 
-    --// Título 3D (gradiente + sombra extrudada + brilho) ------------- //
+    --// Título 3D (gradiente suave + sombra + brilho) ----------------- //
     function Skin:StyleTitle(TitleLabel)
         if self.Styled[TitleLabel] then
             return
@@ -17007,12 +17230,10 @@ do
         Shadow.TextXAlignment = TitleLabel.TextXAlignment
         Shadow.TextYAlignment = TitleLabel.TextYAlignment
         Shadow.TextTruncate = TitleLabel.TextTruncate
-        Shadow.TextColor3 = Color3.fromRGB(10, 44, 110)
-        Shadow.TextTransparency = 0.05
+        Shadow.TextColor3 = Color3.fromRGB(6, 24, 62)
+        Shadow.TextTransparency = 0
         Shadow.ZIndex = TitleLabel.ZIndex
         Shadow.Parent = TitleLabel
-
-        local FrontZ = TitleLabel.ZIndex + 1
 
         local Front = Instance.new("TextLabel")
         Front.Name = "FrostTitleFront"
@@ -17027,31 +17248,33 @@ do
         Front.TextYAlignment = TitleLabel.TextYAlignment
         Front.TextTruncate = TitleLabel.TextTruncate
         Front.TextColor3 = Color3.new(1, 1, 1)
-        Front.ZIndex = FrontZ
+        Front.ZIndex = TitleLabel.ZIndex + 1
         Front.Parent = TitleLabel
 
         AddGradient(Front, "FrostTitleGradient", ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(110, 195, 255)),
-            ColorSequenceKeypoint.new(0.35, Color3.fromRGB(255, 255, 255)),
-            ColorSequenceKeypoint.new(0.65, Color3.fromRGB(130, 215, 255)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(70, 150, 255)),
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(132, 188, 242)),
+            ColorSequenceKeypoint.new(0.35, Color3.fromRGB(224, 238, 252)),
+            ColorSequenceKeypoint.new(0.65, Color3.fromRGB(118, 180, 240)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(78, 138, 214)),
         }), 0)
 
         local Stroke = Instance.new("UIStroke")
         Stroke.Name = "FrostTitleStroke"
-        Stroke.Color = Color3.fromRGB(6, 20, 48)
-        Stroke.Thickness = 1.2
-        Stroke.Transparency = 0.1
+        Stroke.Color = Color3.fromRGB(5, 17, 40)
+        Stroke.Thickness = 1.1
+        Stroke.Transparency = 0.12
         Stroke.Parent = Front
 
         local Glow = Instance.new("UIStroke")
         Glow.Name = "FrostTitleGlow"
-        Glow.Color = Color3.fromRGB(64, 156, 255)
-        Glow.Thickness = 3
-        Glow.Transparency = 0.72
+        Glow.Color = Color3.fromRGB(52, 122, 214)
+        Glow.Thickness = 2
+        Glow.Transparency = 0.82
         Glow.ZIndex = 0
         Glow.Parent = Front
 
+        -- O tamanho continua sendo calculado pela Lib original (RefreshWindowTitleSize),
+        -- só sincronizamos o texto/estilo com as camadas 3D.
         local function Sync()
             if not TitleLabel.Parent then
                 return
@@ -17081,6 +17304,7 @@ do
         }) do
             TitleLabel:GetPropertyChangedSignal(Prop):Connect(Sync)
         end
+
         Sync()
 
         Keep(TitleLabel, function()
@@ -17088,16 +17312,93 @@ do
         end)
     end
 
-    --// Abas da sidebar --------------------------------------------- //
+    --// Abas da sidebar (mais compactas e menos brilhantes) --------- //
     function Skin:StyleSidebarTab(Button)
         if self.Styled[Button] then
             return
         end
         self.Styled[Button] = true
 
+        local L = self.Layout
+        local B = self.Border
         local Corner = Button:FindFirstChildOfClass("UICorner")
-        if Corner then
-            Corner.CornerRadius = UDim.new(0, 9)
+        local Pad = Button:FindFirstChildWhichIsA("UIPadding", true)
+        local Label = Button:FindFirstChildWhichIsA("TextLabel", true)
+        local Icon = Button:FindFirstChildWhichIsA("ImageLabel", true)
+
+        -- Categoria compacta (padrão: 28px de altura, fonte 13, ícone 16).
+        -- Fica reaplicando caso a Lib mexa no tamanho/padding (compactar, resize etc.).
+        local function ApplySize()
+            local WantSize = UDim2.new(1, 0, 0, L.CategoryHeight)
+            if Button.Size ~= WantSize then
+                Button.Size = WantSize
+            end
+            if Corner then
+                local WantRadius = UDim.new(0, L.CategoryCorner)
+                if Corner.CornerRadius ~= WantRadius then
+                    Corner.CornerRadius = WantRadius
+                end
+            end
+            if Pad then
+                local function SetPad(Prop, Value)
+                    if math.abs(Pad[Prop].Offset - Value) > 0.01 then
+                        Pad[Prop] = UDim.new(0, Value)
+                    end
+                end
+                SetPad("PaddingTop", L.CategoryVerticalPad)
+                SetPad("PaddingBottom", L.CategoryVerticalPad)
+                SetPad("PaddingLeft", L.CategoryLeftPad)
+                SetPad("PaddingRight", L.CategoryLeftPad)
+            end
+            if Label then
+                if Label.TextSize ~= L.CategoryLabelSize then
+                    Label.TextSize = L.CategoryLabelSize
+                end
+                local WantPos = UDim2.fromOffset(L.CategoryLabelOffset, 0)
+                if Label.Position ~= WantPos then
+                    Label.Position = WantPos
+                end
+                local WantLabelSize = UDim2.new(1, -(L.CategoryLabelOffset + 4), 1, 0)
+                if Label.Size ~= WantLabelSize then
+                    Label.Size = WantLabelSize
+                end
+            end
+            if Icon then
+                local WantIcon = UDim2.fromOffset(16, 16)
+                if Icon.Size ~= WantIcon or Icon.SizeConstraint ~= Enum.SizeConstraint.RelativeXY then
+                    Icon.Size = WantIcon
+                    Icon.SizeConstraint = Enum.SizeConstraint.RelativeXY
+                end
+            end
+        end
+
+        ApplySize()
+        Button:GetPropertyChangedSignal("Size"):Connect(ApplySize)
+        if Pad then
+            for _, Prop in ipairs({ "PaddingTop", "PaddingBottom", "PaddingLeft", "PaddingRight" }) do
+                Pad:GetPropertyChangedSignal(Prop):Connect(ApplySize)
+            end
+        end
+        if Label then
+            Label:GetPropertyChangedSignal("TextSize"):Connect(ApplySize)
+            Label:GetPropertyChangedSignal("Position"):Connect(ApplySize)
+            Label:GetPropertyChangedSignal("Size"):Connect(ApplySize)
+        end
+        if Icon then
+            Icon:GetPropertyChangedSignal("Size"):Connect(ApplySize)
+            Icon:GetPropertyChangedSignal("SizeConstraint"):Connect(ApplySize)
+        end
+
+        if Label then
+            Label.TextColor3 = Color3.new(1, 1, 1)
+            AddGradient(Label, "FrostTabLabelGradient", ColorSequence.new({
+                ColorSequenceKeypoint.new(0, Color3.fromRGB(158, 198, 238)),
+                ColorSequenceKeypoint.new(0.5, Color3.fromRGB(224, 236, 248)),
+                ColorSequenceKeypoint.new(1, Color3.fromRGB(168, 204, 240)),
+            }), 0)
+            Keep(Label, function()
+                Label.TextColor3 = Color3.new(1, 1, 1)
+            end)
         end
 
         Button.BackgroundColor3 = Color3.new(1, 1, 1)
@@ -17105,45 +17406,40 @@ do
 
         local Stroke = EnsureStroke(Button, "FrostTabStroke")
         Stroke.Color = Color3.new(1, 1, 1)
-        Stroke.Thickness = 1.3
+        Stroke.Thickness = B.TabThickness
         Stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
         AddGradient(Stroke, "FrostTabStrokeGradient", ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(150, 220, 255)),
-            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(64, 156, 255)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(170, 230, 255)),
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(112, 172, 236)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(60, 120, 210)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(120, 180, 240)),
         }), 35)
 
         local Glow = EnsureStroke(Button, "FrostTabGlow")
         Glow.Color = self.Colors.Glow
-        Glow.Thickness = 5
+        Glow.Thickness = B.TabGlowThickness
         Glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
         Glow.ZIndex = 0
 
         local function UpdateActive()
             local T = math.clamp(Button.BackgroundTransparency, 0, 1)
             Stroke.Transparency = T
-            Glow.Transparency = T + (1 - T) * 0.78
+            Glow.Transparency = math.clamp(T + (1 - T) * B.TabGlowAlpha, 0, 1)
+            Stroke.Thickness = Skin.Border.TabThickness
+            Glow.Thickness = Skin.Border.TabGlowThickness
         end
         UpdateActive()
         Button:GetPropertyChangedSignal("BackgroundTransparency"):Connect(UpdateActive)
 
-        local Label = Button:FindFirstChildWhichIsA("TextLabel", true)
-        if Label then
-            Label.TextColor3 = Color3.new(1, 1, 1)
-            AddGradient(Label, "FrostTabLabelGradient", ColorSequence.new({
-                ColorSequenceKeypoint.new(0, Color3.fromRGB(118, 190, 255)),
-                ColorSequenceKeypoint.new(0.5, Color3.fromRGB(240, 248, 255)),
-                ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 205, 255)),
-            }), 0)
-            Keep(Label, function()
-                Label.TextColor3 = Color3.new(1, 1, 1)
-            end)
-        end
+        Button.MouseButton1Click:Connect(function()
+            Skin:PlaySound("Tab")
+        end)
 
         Keep(Button, function()
+            ApplySize()
             Button.BackgroundColor3 = Color3.new(1, 1, 1)
             Stroke.Color = Color3.new(1, 1, 1)
             Glow.Color = Skin.Colors.Glow
+            UpdateActive()
         end)
     end
 
@@ -17154,28 +17450,44 @@ do
         self.Styled[Button] = true
 
         Button.BackgroundColor3 = self.Colors.SubTabBase
-        AddGradient(Button, "FrostSubTabGradient", Gradient2(Color3.new(1, 1, 1), Color3.fromRGB(165, 180, 215)), 90)
+        AddGradient(Button, "FrostSubTabGradient", Gradient2(Color3.new(1, 1, 1), Color3.fromRGB(188, 200, 224)), 90)
 
         local Label = Button:FindFirstChildWhichIsA("TextLabel", true)
         if Label then
             Label.TextColor3 = Color3.new(1, 1, 1)
-            AddGradient(Label, "FrostSubTabLabel", Gradient2(Color3.fromRGB(150, 205, 255), Color3.fromRGB(235, 245, 255)), 0)
+            AddGradient(Label, "FrostSubTabLabel", Gradient2(Color3.fromRGB(166, 204, 240), Color3.fromRGB(228, 238, 250)), 0)
             Keep(Label, function()
                 Label.TextColor3 = Color3.new(1, 1, 1)
             end)
         end
+
+        Button.MouseButton1Click:Connect(function()
+            Skin:PlaySound("Tab")
+        end)
 
         Keep(Button, function()
             Button.BackgroundColor3 = Skin.Colors.SubTabBase
         end)
     end
 
-    --// Botões com profundidade (bevel) ------------------------------ //
+    --// Botões com profundidade (bevel) + som de clique ------------- //
     function Skin:StyleButton(Button)
         if self.Styled[Button] then
             return
         end
         if Button.BackgroundTransparency >= 0.99 or self.Outlined[Button] then
+            return
+        end
+        -- Não estiliza mini-botões/ícones, swatches do ColorPicker nem botões
+        -- que usam a própria cor de fundo como preview (ex.: bolinha do colorpicker).
+        if Button:FindFirstChildWhichIsA("ImageLabel") then
+            return
+        end
+        if Button.Parent and Button.Parent:IsA("TextLabel") then
+            return
+        end
+        local SizeX, SizeY = Button.Size.X.Offset, Button.Size.Y.Offset
+        if SizeX > 0 and SizeY > 0 and SizeX <= 24 and SizeY <= 24 then
             return
         end
         self.Styled[Button] = true
@@ -17188,19 +17500,26 @@ do
         Button.BackgroundColor3 = BaseColor()
         AddGradient(Button, "FrostButtonGradient", ColorSequence.new({
             ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
-            ColorSequenceKeypoint.new(0.45, Color3.fromRGB(205, 215, 235)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(120, 132, 160)),
+            ColorSequenceKeypoint.new(0.45, Color3.fromRGB(206, 216, 234)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(134, 144, 168)),
         }), 90)
 
         if Stroke then
             Stroke.Color = Color3.new(1, 1, 1)
-            Stroke.Thickness = 1.25
+            Stroke.Thickness = self.Border.ButtonThickness
             AddGradient(Stroke, "FrostButtonStrokeGradient", ColorSequence.new({
-                ColorSequenceKeypoint.new(0, Color3.fromRGB(110, 180, 255)),
-                ColorSequenceKeypoint.new(0.5, Color3.fromRGB(56, 120, 232)),
-                ColorSequenceKeypoint.new(1, Color3.fromRGB(110, 180, 255)),
+                ColorSequenceKeypoint.new(0, Color3.fromRGB(88, 148, 224)),
+                ColorSequenceKeypoint.new(0.5, Color3.fromRGB(46, 94, 186)),
+                ColorSequenceKeypoint.new(1, Color3.fromRGB(88, 148, 224)),
             }), 45)
         end
+
+        Button.MouseButton1Click:Connect(function()
+            if Button.Active == false then
+                return
+            end
+            Skin:PlaySound("Click")
+        end)
 
         Keep(Button, function()
             Button.BackgroundColor3 = BaseColor()
@@ -17210,7 +17529,7 @@ do
         end)
     end
 
-    --// Switch do Toggle (brilho gloss) ------------------------------ //
+    --// Switch do Toggle (brilho suave + som on/off) ----------------- //
     function Skin:StyleSwitch(Switch)
         if self.Styled[Switch] then
             return
@@ -17218,9 +17537,36 @@ do
         self.Styled[Switch] = true
         AddGradient(Switch, "FrostSwitchGradient", ColorSequence.new({
             ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
-            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(215, 228, 250)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 172, 210)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(222, 232, 248)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(172, 188, 214)),
         }), 90)
+
+        local Button = Switch.Parent
+        if Button and Button:IsA("TextButton") then
+            self:BindToggleSound(Button, Switch)
+        end
+    end
+
+    function Skin:BindToggleSound(Button, Switch)
+        if self.SoundBound[Button] then
+            return
+        end
+        self.SoundBound[Button] = true
+        Button.MouseButton1Click:Connect(function()
+            task.defer(function()
+                task.wait()
+                local On = false
+                pcall(function()
+                    local Reg = Library.Registry[Switch]
+                    if Reg and Reg.BackgroundColor3 == "AccentColor" then
+                        On = true
+                    elseif Switch.BackgroundColor3 == Library.Scheme.AccentColor then
+                        On = true
+                    end
+                end)
+                Skin:PlaySound(On and "ToggleOn" or "ToggleOff")
+            end)
+        end)
     end
 
     --// Cards (groupbox, tabbox, notify, dialog...) ------------------ //
@@ -17230,32 +17576,34 @@ do
         end
         self.Outlined[Frame] = true
 
+        local B = self.Border
         OutlineStroke.Color = Color3.new(1, 1, 1)
-        OutlineStroke.Thickness = 1.3
+        OutlineStroke.Thickness = B.CardThickness
         local BorderGrad = AddGradient(OutlineStroke, "FrostCardBorder", ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(58, 140, 250)),
-            ColorSequenceKeypoint.new(0.3, Color3.fromRGB(130, 210, 255)),
-            ColorSequenceKeypoint.new(0.55, Color3.fromRGB(48, 112, 232)),
-            ColorSequenceKeypoint.new(0.8, Color3.fromRGB(120, 200, 255)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(58, 140, 250)),
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(48, 104, 200)),
+            ColorSequenceKeypoint.new(0.3, Color3.fromRGB(96, 160, 232)),
+            ColorSequenceKeypoint.new(0.55, Color3.fromRGB(40, 90, 180)),
+            ColorSequenceKeypoint.new(0.8, Color3.fromRGB(90, 150, 226)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(48, 104, 200)),
         }), 0)
-        Animate(BorderGrad, 38, math.random(0, 360))
+        Animate(BorderGrad, 28, math.random(0, 360))
 
         local Glow = EnsureStroke(Frame, "FrostCardGlow")
         Glow.Color = self.Colors.Glow
-        Glow.Thickness = 4
-        Glow.Transparency = 0.4
+        Glow.Thickness = B.CardGlowThickness
+        Glow.Transparency = B.CardGlowTransparency
         Glow.ZIndex = 0
         Glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-        local GlowGrad = AddGradient(Glow, "FrostCardGlowGradient", Gradient2(Color3.fromRGB(90, 180, 255), Color3.fromRGB(45, 115, 255)), 0, NumberSequence.new({
-            NumberSequenceKeypoint.new(0, 0.15),
-            NumberSequenceKeypoint.new(0.5, 0.8),
-            NumberSequenceKeypoint.new(1, 0.15),
+        local GlowGrad = AddGradient(Glow, "FrostCardGlowGradient", Gradient2(Color3.fromRGB(82, 160, 240), Color3.fromRGB(40, 98, 200)), 0, NumberSequence.new({
+            NumberSequenceKeypoint.new(0, 0.3),
+            NumberSequenceKeypoint.new(0.5, 0.9),
+            NumberSequenceKeypoint.new(1, 0.3),
         }))
-        Animate(GlowGrad, 38, math.random(0, 360))
+        Animate(GlowGrad, 28, math.random(0, 360))
 
-        if Frame:IsA("Frame") and Frame.BackgroundTransparency < 0.9 then
+        if Frame:IsA("Frame") and Frame.BackgroundTransparency < 0.95 then
             Frame.BackgroundColor3 = Color3.new(1, 1, 1)
+            Frame.BackgroundTransparency = self.Glass.Card
             AddGradient(Frame, "FrostCardBackground", ColorSequence.new({
                 ColorSequenceKeypoint.new(0, self.Colors.CardTop),
                 ColorSequenceKeypoint.new(0.35, self.Colors.CardMid),
@@ -17263,16 +17611,21 @@ do
             }), 90)
             Keep(Frame, function()
                 Frame.BackgroundColor3 = Color3.new(1, 1, 1)
+                if Frame.BackgroundTransparency > Skin.Glass.Card + 0.05 then
+                    Frame.BackgroundTransparency = Skin.Glass.Card
+                end
             end)
         elseif Frame:IsA("TextButton") and Frame.BackgroundTransparency < 0.9 then
-            AddGradient(Frame, "FrostCardButtonGradient", Gradient2(Color3.new(1, 1, 1), Color3.fromRGB(165, 185, 220)), 90)
+            AddGradient(Frame, "FrostCardButtonGradient", Gradient2(Color3.new(1, 1, 1), Color3.fromRGB(176, 192, 220)), 90)
         end
 
         Keep(Frame, function()
+            local Values = Skin.Border
             OutlineStroke.Color = Color3.new(1, 1, 1)
-            OutlineStroke.Thickness = 1.3
+            OutlineStroke.Thickness = Values.CardThickness
             Glow.Color = Skin.Colors.Glow
-            Glow.Transparency = 0.4
+            Glow.Thickness = Values.CardGlowThickness
+            Glow.Transparency = Values.CardGlowTransparency
         end)
     end
 
@@ -17285,39 +17638,42 @@ do
 
         Label.TextColor3 = Color3.new(1, 1, 1)
         Label.BackgroundColor3 = self.Colors.WatermarkBg
+        Label.BackgroundTransparency = 0.12
         AddGradient(Label, "FrostWatermarkGradient", ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(111, 196, 255)),
-            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(140, 195, 255)),
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(120, 182, 240)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(226, 238, 252)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(130, 190, 240)),
         }), 0)
 
         local Corner = Label:FindFirstChildOfClass("UICorner")
         if Corner then
-            Corner.CornerRadius = UDim.new(0, 10)
+            Corner.CornerRadius = UDim.new(0, 8)
         end
 
         local Border = EnsureStroke(Label, "FrostWatermarkBorder")
         Border.Color = Color3.new(1, 1, 1)
-        Border.Thickness = 1.4
+        Border.Thickness = self.Border.WatermarkThickness
         Border.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
         local BorderGrad = AddGradient(Border, "FrostWatermarkBorderGradient", ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(150, 220, 255)),
-            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(64, 156, 255)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(170, 230, 255)),
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(112, 176, 240)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(56, 122, 214)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(126, 186, 242)),
         }), 0)
-        Animate(BorderGrad, 46, 0)
+        Animate(BorderGrad, 34, 0)
 
         local TextGlow = EnsureStroke(Label, "FrostWatermarkTextGlow")
-        TextGlow.Color = self.Colors.Glow
-        TextGlow.Thickness = 2.4
-        TextGlow.Transparency = 0.62
+        TextGlow.Color = Color3.fromRGB(48, 116, 214)
+        TextGlow.Thickness = 2.2
+        TextGlow.Transparency = 0.74
         TextGlow.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
         TextGlow.ZIndex = 0
 
         Keep(Label, function()
             Label.TextColor3 = Color3.new(1, 1, 1)
             Label.BackgroundColor3 = Skin.Colors.WatermarkBg
+            Label.BackgroundTransparency = 0.12
             Border.Color = Color3.new(1, 1, 1)
+            Border.Thickness = Skin.Border.WatermarkThickness
         end)
     end
 
@@ -17329,7 +17685,10 @@ do
             return OutlineStroke, ShadowStroke
         end
         pcall(function()
-            if Frame.Name == "Main" and Frame.Parent == Library.ScreenGui then
+            if Frame.Name == "WarningBox" then
+                -- mantém a caixa de aviso vermelha original
+                return
+            elseif Frame.Name == "Main" and Frame.Parent == Library.ScreenGui then
                 Skin:StyleWindowBorder(Frame, OutlineStroke, ShadowStroke)
             elseif Frame:IsA("TextLabel") then
                 Skin:StyleWatermark(Frame, OutlineStroke, ShadowStroke)
@@ -17387,8 +17746,58 @@ do
         self.Window = Window
         self.MainFrame = MainFrame
 
-        -- Fundo preto/azul em gradiente (topo azulado -> base preta)
+        local L = self.Layout
+        self:SetupSounds()
+        self:SetupBlur()
+
+        -- Canto da janela mais fechado (CreateWindow costuma vir com 15).
+        local MainCorner = MainFrame:FindFirstChildOfClass("UICorner")
+        if MainCorner then
+            MainCorner.CornerRadius = UDim.new(0, L.WindowCorner)
+            Keep(MainFrame, function()
+                MainCorner.CornerRadius = UDim.new(0, Skin.Layout.WindowCorner)
+            end)
+        end
+
+        -- Se outro script (ex.: hub) colocar uma borda extra na janela,
+        -- desliga a Stroke extra pra não somar espessura/brilho com a nossa.
+        local Blocked = setmetatable({}, { __mode = "k" })
+        local function BlockExtraStroke(Item)
+            if not Skin.RemoveExtraWindowBorders then
+                return
+            end
+            if typeof(Item) ~= "Instance" or not Item:IsA("UIStroke") then
+                return
+            end
+            if Item.Parent ~= MainFrame or Skin.WindowStrokes[Item] then
+                return
+            end
+            if not Blocked[Item] then
+                Blocked[Item] = true
+                Item:GetPropertyChangedSignal("Enabled"):Connect(function()
+                    if Item.Enabled and Item.Parent == MainFrame and not Skin.WindowStrokes[Item] and Skin.RemoveExtraWindowBorders then
+                        Item.Enabled = false
+                    end
+                end)
+            end
+            pcall(function()
+                Item.Enabled = false
+                Item.Thickness = 0
+                Item.Transparency = 1
+            end)
+        end
+        for _, Child in ipairs(MainFrame:GetChildren()) do
+            BlockExtraStroke(Child)
+        end
+        MainFrame.ChildAdded:Connect(function(Child)
+            if Child:IsA("UIStroke") then
+                BlockExtraStroke(Child)
+            end
+        end)
+
+        -- Fundo vidro azul/preto: gradiente + transparência
         MainFrame.BackgroundColor3 = Color3.new(1, 1, 1)
+        MainFrame.BackgroundTransparency = self.Glass.Window
         AddGradient(MainFrame, "FrostWindowBackground", ColorSequence.new({
             ColorSequenceKeypoint.new(0, self.Colors.WindowTop),
             ColorSequenceKeypoint.new(0.45, self.Colors.WindowMid),
@@ -17396,32 +17805,56 @@ do
         }), 90)
         Keep(MainFrame, function()
             MainFrame.BackgroundColor3 = Color3.new(1, 1, 1)
+            MainFrame.BackgroundTransparency = Skin.Glass.Window
         end)
 
         local Container = MainFrame:FindFirstChild("Container")
         if Container then
             Container.BackgroundColor3 = self.Colors.ContainerBase
+            Container.BackgroundTransparency = self.Glass.Container
             Keep(Container, function()
                 Container.BackgroundColor3 = Skin.Colors.ContainerBase
+                Container.BackgroundTransparency = Skin.Glass.Container
             end)
         end
 
         local TabsFrame = MainFrame:FindFirstChildWhichIsA("ScrollingFrame")
         if TabsFrame then
             TabsFrame.BackgroundColor3 = self.Colors.SidebarBase
+            TabsFrame.BackgroundTransparency = self.Glass.Sidebar
             Keep(TabsFrame, function()
                 TabsFrame.BackgroundColor3 = Skin.Colors.SidebarBase
+                TabsFrame.BackgroundTransparency = Skin.Glass.Sidebar
             end)
             local Layout = TabsFrame:FindFirstChildOfClass("UIListLayout")
             if Layout then
-                Layout.Padding = UDim.new(0, 4)
+                local function ApplyGap()
+                    local Want = UDim.new(0, Skin.Layout.CategoryGap)
+                    if Layout.Padding ~= Want then
+                        Layout.Padding = Want
+                    end
+                end
+                ApplyGap()
+                Layout:GetPropertyChangedSignal("Padding"):Connect(ApplyGap)
             end
             local Pad = TabsFrame:FindFirstChildOfClass("UIPadding")
             if Pad then
-                Pad.PaddingLeft = UDim.new(0, 8)
-                Pad.PaddingRight = UDim.new(0, 8)
-                Pad.PaddingTop = UDim.new(0, 8)
-                Pad.PaddingBottom = UDim.new(0, 8)
+                local function ApplyListPad()
+                    local Values = Skin.Layout
+                    local function SetPad(Prop, Value)
+                        if math.abs(Pad[Prop].Offset - Value) > 0.01 then
+                            Pad[Prop] = UDim.new(0, Value)
+                        end
+                    end
+                    SetPad("PaddingLeft", Values.CategorySidePadding)
+                    SetPad("PaddingRight", Values.CategorySidePadding)
+                    SetPad("PaddingTop", Values.CategoryPadding)
+                    SetPad("PaddingBottom", Values.CategoryPadding)
+                end
+                ApplyListPad()
+                for _, Prop in ipairs({ "PaddingLeft", "PaddingRight", "PaddingTop", "PaddingBottom" }) do
+                    Pad:GetPropertyChangedSignal(Prop):Connect(ApplyListPad)
+                end
             end
         end
 
@@ -17435,9 +17868,9 @@ do
             for _, Child in ipairs(TitleHolder:GetChildren()) do
                 if Child:IsA("ImageLabel") then
                     AddGradient(Child, "FrostTitleIconGradient", ColorSequence.new({
-                        ColorSequenceKeypoint.new(0, Color3.fromRGB(150, 220, 255)),
-                        ColorSequenceKeypoint.new(0.5, Color3.new(1, 1, 1)),
-                        ColorSequenceKeypoint.new(1, Color3.fromRGB(80, 150, 255)),
+                        ColorSequenceKeypoint.new(0, Color3.fromRGB(130, 190, 242)),
+                        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(230, 240, 252)),
+                        ColorSequenceKeypoint.new(1, Color3.fromRGB(90, 150, 226)),
                     }), 45)
                 end
             end
