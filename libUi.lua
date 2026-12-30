@@ -16780,12 +16780,14 @@ function Library:Unload()
 end
 
 --//==================================================================//
---//  OBSIDIAN CUSTOM — MONOCHROME SKIN v4 (preto / cinza / branco)
+--//  OBSIDIAN CUSTOM — MONOCHROME SKIN v4.1 (preto / cinza / branco)
 --//  Vidro preto/cinza semi-transparente + blur leve, brilho suave,
 --//  título 3D com gradiente, bordas finas e categorias compactas,
 --//  sons de clique / toggle / aba / notificação.
 --//  v4: paleta 100% preto/cinza/branco (sem azul) + mantém o fix do Notify
 --//  (select(...) fora do pcall) e os ajustes de tamanho/borda da v3.
+--//  v4.1: largura da sidebar/categorias reduzida (Layout.SidebarWidth,
+--//  padrão 148px em vez de 30% da janela) via Skin:ApplySidebarWidth().
 --//  Mantém 100% da API original do Obsidian.
 --//==================================================================//
 do
@@ -16801,6 +16803,7 @@ do
         -- Tamanhos da UI (mexa aqui pra deixar ainda menor/maior)
         Layout = {
             WindowCorner = 8,         -- canto da janela (original 15)
+            SidebarWidth = 148,       -- largura da coluna das categorias (original = 30% da janela, ex. 216)
             CategoryHeight = 28,      -- altura de cada categoria (original 40)
             CategoryLabelSize = 13,   -- fonte da categoria (original 16)
             CategoryGap = 2,          -- espaço entre categorias
@@ -17118,6 +17121,43 @@ do
         if self.LockFont and self.Font then
             Library.Scheme.Font = Font.fromEnum(self.Font)
         end
+    end
+
+    --// Largura da sidebar (coluna das categorias) --------------------- //
+    -- Deixa a caixinha das categorias mais justa no nome, sem sobrar
+    -- aquele espaço à direita. Em janela pequena nunca passa do
+    -- proporcional original (30% da largura). Se a sidebar estiver
+    -- compactada (só ícones), não mexe.
+    function Skin:ApplySidebarWidth()
+        local Win = self.Window
+        local Frame = self.MainFrame
+        if not Win or not Frame then
+            return
+        end
+        if typeof(Win.SetSidebarWidth) ~= "function" then
+            return
+        end
+        if typeof(Win.IsSidebarCompacted) == "function" then
+            local OkCompact, Compacted = pcall(function()
+                return Win:IsSidebarCompacted()
+            end)
+            if OkCompact and Compacted then
+                return
+            end
+        end
+        local FrameWidth = Frame.Size.X.Offset
+        local Proportional = math.floor(FrameWidth * 0.30)
+        local Want = tonumber(self.Layout.SidebarWidth) or 148
+        local Target = Want
+        if Target <= 48 then
+            Target = Proportional
+        else
+            Target = math.min(Target, math.max(Proportional, 48))
+        end
+        Target = math.floor(Target + 0.5)
+        pcall(function()
+            Win:SetSidebarWidth(Target)
+        end)
     end
 
     function Skin:RefreshAll()
@@ -17750,6 +17790,9 @@ do
         local MainFrame = Window.MainFrame
         self.Window = Window
         self.MainFrame = MainFrame
+
+        -- v4.1: reduz a largura da coluna das categorias (sidebar).
+        self:ApplySidebarWidth()
 
         local L = self.Layout
         self:SetupSounds()
