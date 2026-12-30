@@ -278,16 +278,16 @@ local Library = {
     --// Scheme \\--
     IsLightTheme = false,
     Scheme = {
-        BackgroundColor = Color3.fromRGB(6, 9, 17),
-        MainColor = Color3.fromRGB(12, 19, 34),
-        AccentColor = Color3.fromRGB(64, 156, 255),
-        OutlineColor = Color3.fromRGB(30, 52, 92),
-        FontColor = Color3.fromRGB(235, 243, 255),
+        BackgroundColor = Color3.fromRGB(8, 8, 10),
+        MainColor = Color3.fromRGB(20, 20, 23),
+        AccentColor = Color3.fromRGB(228, 228, 232),
+        OutlineColor = Color3.fromRGB(72, 72, 78),
+        FontColor = Color3.fromRGB(240, 240, 243),
         Font = Font.fromEnum(Enum.Font.GothamMedium),
 
-        RedColor = Color3.fromRGB(255, 50, 60),
-        DestructiveColor = Color3.fromRGB(235, 64, 74),
-        DarkColor = Color3.fromRGB(2, 4, 9),
+        RedColor = Color3.fromRGB(255, 60, 66),
+        DestructiveColor = Color3.fromRGB(230, 70, 76),
+        DarkColor = Color3.fromRGB(3, 3, 4),
         WhiteColor = Color3.new(1, 1, 1),
 
         BackgroundImage = ""
@@ -16780,12 +16780,12 @@ function Library:Unload()
 end
 
 --//==================================================================//
---//  OBSIDIAN CUSTOM — FROST BLUE SKIN v3.1
---//  Vidro azul/preto semi-transparente + blur leve, brilho suave,
+--//  OBSIDIAN CUSTOM — MONOCHROME SKIN v4 (preto / cinza / branco)
+--//  Vidro preto/cinza semi-transparente + blur leve, brilho suave,
 --//  título 3D com gradiente, bordas finas e categorias compactas,
 --//  sons de clique / toggle / aba / notificação.
---//  v3.1: corrige erro de Luau no wrapper do Notify (select(...) dentro
---//  de função sem vararg) que fazia o loadstring retornar nil.
+--//  v4: paleta 100% preto/cinza/branco (sem azul) + mantém o fix do Notify
+--//  (select(...) fora do pcall) e os ajustes de tamanho/borda da v3.
 --//  Mantém 100% da API original do Obsidian.
 --//==================================================================//
 do
@@ -16831,34 +16831,34 @@ do
         RemoveExtraWindowBorders = true,
 
         Palette = {
-            BackgroundColor = Color3.fromRGB(6, 9, 17),
-            MainColor = Color3.fromRGB(12, 19, 34),
-            AccentColor = Color3.fromRGB(56, 138, 232),
-            OutlineColor = Color3.fromRGB(28, 48, 86),
-            FontColor = Color3.fromRGB(232, 240, 252),
-            DarkColor = Color3.fromRGB(2, 4, 9),
+            BackgroundColor = Color3.fromRGB(8, 8, 10),
+            MainColor = Color3.fromRGB(20, 20, 23),
+            AccentColor = Color3.fromRGB(228, 228, 232),
+            OutlineColor = Color3.fromRGB(72, 72, 78),
+            FontColor = Color3.fromRGB(240, 240, 243),
+            DarkColor = Color3.fromRGB(3, 3, 4),
         },
 
         -- Cores mais suaves (menos "neon", sem estourar pro branco)
         Colors = {
-            BorderLight = Color3.fromRGB(108, 168, 236),
-            BorderMid = Color3.fromRGB(52, 112, 204),
-            BorderDeep = Color3.fromRGB(36, 82, 166),
-            Glow = Color3.fromRGB(48, 116, 214),
-            ButtonBase = Color3.fromRGB(24, 38, 68),
-            ButtonDisabled = Color3.fromRGB(34, 40, 54),
-            CardTop = Color3.fromRGB(20, 34, 60),
-            CardMid = Color3.fromRGB(12, 20, 38),
-            CardBottom = Color3.fromRGB(8, 13, 25),
-            TabTop = Color3.fromRGB(28, 66, 128),
-            TabBottom = Color3.fromRGB(14, 34, 72),
-            SubTabBase = Color3.fromRGB(22, 36, 62),
-            WindowTop = Color3.fromRGB(17, 31, 60),
-            WindowMid = Color3.fromRGB(8, 13, 26),
-            WindowBottom = Color3.fromRGB(4, 6, 12),
-            ContainerBase = Color3.fromRGB(8, 12, 22),
-            SidebarBase = Color3.fromRGB(6, 10, 19),
-            WatermarkBg = Color3.fromRGB(15, 26, 48),
+            BorderLight = Color3.fromRGB(205, 205, 210),
+            BorderMid = Color3.fromRGB(126, 126, 132),
+            BorderDeep = Color3.fromRGB(76, 76, 82),
+            Glow = Color3.fromRGB(200, 200, 206),
+            ButtonBase = Color3.fromRGB(36, 36, 40),
+            ButtonDisabled = Color3.fromRGB(42, 42, 46),
+            CardTop = Color3.fromRGB(34, 34, 38),
+            CardMid = Color3.fromRGB(20, 20, 23),
+            CardBottom = Color3.fromRGB(12, 12, 14),
+            TabTop = Color3.fromRGB(66, 66, 72),
+            TabBottom = Color3.fromRGB(34, 34, 38),
+            SubTabBase = Color3.fromRGB(32, 32, 36),
+            WindowTop = Color3.fromRGB(30, 30, 34),
+            WindowMid = Color3.fromRGB(14, 14, 16),
+            WindowBottom = Color3.fromRGB(6, 6, 8),
+            ContainerBase = Color3.fromRGB(12, 12, 14),
+            SidebarBase = Color3.fromRGB(8, 8, 10),
+            WatermarkBg = Color3.fromRGB(28, 28, 32),
         },
 
         -- Transparência (vidro). 0 = opaco, 1 = invisível.
@@ -17178,11 +17178,11 @@ do
         OutlineStroke.Color = Color3.new(1, 1, 1)
         OutlineStroke.Thickness = B.WindowThickness
         local BorderGrad = AddGradient(OutlineStroke, "FrostBorderGradient", ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(64, 138, 232)),
-            ColorSequenceKeypoint.new(0.3, Color3.fromRGB(112, 178, 242)),
-            ColorSequenceKeypoint.new(0.55, Color3.fromRGB(48, 106, 206)),
-            ColorSequenceKeypoint.new(0.8, Color3.fromRGB(98, 160, 232)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(64, 138, 232)),
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(150, 150, 156)),
+            ColorSequenceKeypoint.new(0.3, Color3.fromRGB(226, 226, 231)),
+            ColorSequenceKeypoint.new(0.55, Color3.fromRGB(108, 108, 114)),
+            ColorSequenceKeypoint.new(0.8, Color3.fromRGB(190, 190, 196)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 150, 156)),
         }), 0)
         Animate(BorderGrad, 32, 0)
 
@@ -17193,7 +17193,7 @@ do
         Glow.Transparency = B.WindowGlowTransparency
         Glow.ZIndex = 0
         Glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-        local GlowGrad = AddGradient(Glow, "FrostGlowGradient", Gradient2(Color3.fromRGB(82, 160, 240), Color3.fromRGB(40, 98, 200)), 0, NumberSequence.new({
+        local GlowGrad = AddGradient(Glow, "FrostGlowGradient", Gradient2(Color3.fromRGB(210, 210, 215), Color3.fromRGB(130, 130, 136)), 0, NumberSequence.new({
             NumberSequenceKeypoint.new(0, 0.45),
             NumberSequenceKeypoint.new(0.5, 0.92),
             NumberSequenceKeypoint.new(1, 0.45),
@@ -17235,7 +17235,7 @@ do
         Shadow.TextXAlignment = TitleLabel.TextXAlignment
         Shadow.TextYAlignment = TitleLabel.TextYAlignment
         Shadow.TextTruncate = TitleLabel.TextTruncate
-        Shadow.TextColor3 = Color3.fromRGB(6, 24, 62)
+        Shadow.TextColor3 = Color3.fromRGB(8, 8, 10)
         Shadow.TextTransparency = 0
         Shadow.ZIndex = TitleLabel.ZIndex
         Shadow.Parent = TitleLabel
@@ -17257,22 +17257,22 @@ do
         Front.Parent = TitleLabel
 
         AddGradient(Front, "FrostTitleGradient", ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(132, 188, 242)),
-            ColorSequenceKeypoint.new(0.35, Color3.fromRGB(224, 238, 252)),
-            ColorSequenceKeypoint.new(0.65, Color3.fromRGB(118, 180, 240)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(78, 138, 214)),
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(182, 182, 188)),
+            ColorSequenceKeypoint.new(0.35, Color3.fromRGB(250, 250, 252)),
+            ColorSequenceKeypoint.new(0.65, Color3.fromRGB(206, 206, 212)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(142, 142, 148)),
         }), 0)
 
         local Stroke = Instance.new("UIStroke")
         Stroke.Name = "FrostTitleStroke"
-        Stroke.Color = Color3.fromRGB(5, 17, 40)
+        Stroke.Color = Color3.fromRGB(18, 18, 20)
         Stroke.Thickness = 1.1
         Stroke.Transparency = 0.12
         Stroke.Parent = Front
 
         local Glow = Instance.new("UIStroke")
         Glow.Name = "FrostTitleGlow"
-        Glow.Color = Color3.fromRGB(52, 122, 214)
+        Glow.Color = Color3.fromRGB(205, 205, 210)
         Glow.Thickness = 2
         Glow.Transparency = 0.82
         Glow.ZIndex = 0
@@ -17397,9 +17397,9 @@ do
         if Label then
             Label.TextColor3 = Color3.new(1, 1, 1)
             AddGradient(Label, "FrostTabLabelGradient", ColorSequence.new({
-                ColorSequenceKeypoint.new(0, Color3.fromRGB(158, 198, 238)),
-                ColorSequenceKeypoint.new(0.5, Color3.fromRGB(224, 236, 248)),
-                ColorSequenceKeypoint.new(1, Color3.fromRGB(168, 204, 240)),
+                ColorSequenceKeypoint.new(0, Color3.fromRGB(192, 192, 198)),
+                ColorSequenceKeypoint.new(0.5, Color3.fromRGB(246, 246, 248)),
+                ColorSequenceKeypoint.new(1, Color3.fromRGB(206, 206, 212)),
             }), 0)
             Keep(Label, function()
                 Label.TextColor3 = Color3.new(1, 1, 1)
@@ -17414,9 +17414,9 @@ do
         Stroke.Thickness = B.TabThickness
         Stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
         AddGradient(Stroke, "FrostTabStrokeGradient", ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(112, 172, 236)),
-            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(60, 120, 210)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(120, 180, 240)),
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(182, 182, 188)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(108, 108, 114)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(192, 192, 198)),
         }), 35)
 
         local Glow = EnsureStroke(Button, "FrostTabGlow")
@@ -17455,12 +17455,12 @@ do
         self.Styled[Button] = true
 
         Button.BackgroundColor3 = self.Colors.SubTabBase
-        AddGradient(Button, "FrostSubTabGradient", Gradient2(Color3.new(1, 1, 1), Color3.fromRGB(188, 200, 224)), 90)
+        AddGradient(Button, "FrostSubTabGradient", Gradient2(Color3.new(1, 1, 1), Color3.fromRGB(190, 190, 196)), 90)
 
         local Label = Button:FindFirstChildWhichIsA("TextLabel", true)
         if Label then
             Label.TextColor3 = Color3.new(1, 1, 1)
-            AddGradient(Label, "FrostSubTabLabel", Gradient2(Color3.fromRGB(166, 204, 240), Color3.fromRGB(228, 238, 250)), 0)
+            AddGradient(Label, "FrostSubTabLabel", Gradient2(Color3.fromRGB(186, 186, 192), Color3.fromRGB(242, 242, 245)), 0)
             Keep(Label, function()
                 Label.TextColor3 = Color3.new(1, 1, 1)
             end)
@@ -17505,17 +17505,17 @@ do
         Button.BackgroundColor3 = BaseColor()
         AddGradient(Button, "FrostButtonGradient", ColorSequence.new({
             ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
-            ColorSequenceKeypoint.new(0.45, Color3.fromRGB(206, 216, 234)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(134, 144, 168)),
+            ColorSequenceKeypoint.new(0.45, Color3.fromRGB(200, 200, 206)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(126, 126, 132)),
         }), 90)
 
         if Stroke then
             Stroke.Color = Color3.new(1, 1, 1)
             Stroke.Thickness = self.Border.ButtonThickness
             AddGradient(Stroke, "FrostButtonStrokeGradient", ColorSequence.new({
-                ColorSequenceKeypoint.new(0, Color3.fromRGB(88, 148, 224)),
-                ColorSequenceKeypoint.new(0.5, Color3.fromRGB(46, 94, 186)),
-                ColorSequenceKeypoint.new(1, Color3.fromRGB(88, 148, 224)),
+                ColorSequenceKeypoint.new(0, Color3.fromRGB(180, 180, 186)),
+                ColorSequenceKeypoint.new(0.5, Color3.fromRGB(96, 96, 102)),
+                ColorSequenceKeypoint.new(1, Color3.fromRGB(180, 180, 186)),
             }), 45)
         end
 
@@ -17542,8 +17542,8 @@ do
         self.Styled[Switch] = true
         AddGradient(Switch, "FrostSwitchGradient", ColorSequence.new({
             ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
-            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(222, 232, 248)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(172, 188, 214)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(216, 216, 222)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(162, 162, 168)),
         }), 90)
 
         local Button = Switch.Parent
@@ -17585,11 +17585,11 @@ do
         OutlineStroke.Color = Color3.new(1, 1, 1)
         OutlineStroke.Thickness = B.CardThickness
         local BorderGrad = AddGradient(OutlineStroke, "FrostCardBorder", ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(48, 104, 200)),
-            ColorSequenceKeypoint.new(0.3, Color3.fromRGB(96, 160, 232)),
-            ColorSequenceKeypoint.new(0.55, Color3.fromRGB(40, 90, 180)),
-            ColorSequenceKeypoint.new(0.8, Color3.fromRGB(90, 150, 226)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(48, 104, 200)),
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(106, 106, 112)),
+            ColorSequenceKeypoint.new(0.3, Color3.fromRGB(182, 182, 188)),
+            ColorSequenceKeypoint.new(0.55, Color3.fromRGB(86, 86, 92)),
+            ColorSequenceKeypoint.new(0.8, Color3.fromRGB(172, 172, 178)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(106, 106, 112)),
         }), 0)
         Animate(BorderGrad, 28, math.random(0, 360))
 
@@ -17599,7 +17599,7 @@ do
         Glow.Transparency = B.CardGlowTransparency
         Glow.ZIndex = 0
         Glow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-        local GlowGrad = AddGradient(Glow, "FrostCardGlowGradient", Gradient2(Color3.fromRGB(82, 160, 240), Color3.fromRGB(40, 98, 200)), 0, NumberSequence.new({
+        local GlowGrad = AddGradient(Glow, "FrostCardGlowGradient", Gradient2(Color3.fromRGB(210, 210, 215), Color3.fromRGB(130, 130, 136)), 0, NumberSequence.new({
             NumberSequenceKeypoint.new(0, 0.3),
             NumberSequenceKeypoint.new(0.5, 0.9),
             NumberSequenceKeypoint.new(1, 0.3),
@@ -17621,7 +17621,7 @@ do
                 end
             end)
         elseif Frame:IsA("TextButton") and Frame.BackgroundTransparency < 0.9 then
-            AddGradient(Frame, "FrostCardButtonGradient", Gradient2(Color3.new(1, 1, 1), Color3.fromRGB(176, 192, 220)), 90)
+            AddGradient(Frame, "FrostCardButtonGradient", Gradient2(Color3.new(1, 1, 1), Color3.fromRGB(172, 172, 178)), 90)
         end
 
         Keep(Frame, function()
@@ -17645,9 +17645,9 @@ do
         Label.BackgroundColor3 = self.Colors.WatermarkBg
         Label.BackgroundTransparency = 0.12
         AddGradient(Label, "FrostWatermarkGradient", ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(120, 182, 240)),
-            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(226, 238, 252)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(130, 190, 240)),
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(192, 192, 198)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(250, 250, 252)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(206, 206, 212)),
         }), 0)
 
         local Corner = Label:FindFirstChildOfClass("UICorner")
@@ -17660,14 +17660,14 @@ do
         Border.Thickness = self.Border.WatermarkThickness
         Border.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
         local BorderGrad = AddGradient(Border, "FrostWatermarkBorderGradient", ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(112, 176, 240)),
-            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(56, 122, 214)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(126, 186, 242)),
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(186, 186, 192)),
+            ColorSequenceKeypoint.new(0.5, Color3.fromRGB(102, 102, 108)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(198, 198, 204)),
         }), 0)
         Animate(BorderGrad, 34, 0)
 
         local TextGlow = EnsureStroke(Label, "FrostWatermarkTextGlow")
-        TextGlow.Color = Color3.fromRGB(48, 116, 214)
+        TextGlow.Color = Color3.fromRGB(200, 200, 206)
         TextGlow.Thickness = 2.2
         TextGlow.Transparency = 0.74
         TextGlow.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
@@ -17800,7 +17800,7 @@ do
             end
         end)
 
-        -- Fundo vidro azul/preto: gradiente + transparência
+        -- Fundo vidro preto/cinza: gradiente + transparência
         MainFrame.BackgroundColor3 = Color3.new(1, 1, 1)
         MainFrame.BackgroundTransparency = self.Glass.Window
         AddGradient(MainFrame, "FrostWindowBackground", ColorSequence.new({
@@ -17873,9 +17873,9 @@ do
             for _, Child in ipairs(TitleHolder:GetChildren()) do
                 if Child:IsA("ImageLabel") then
                     AddGradient(Child, "FrostTitleIconGradient", ColorSequence.new({
-                        ColorSequenceKeypoint.new(0, Color3.fromRGB(130, 190, 242)),
-                        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(230, 240, 252)),
-                        ColorSequenceKeypoint.new(1, Color3.fromRGB(90, 150, 226)),
+                        ColorSequenceKeypoint.new(0, Color3.fromRGB(186, 186, 192)),
+                        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(250, 250, 252)),
+                        ColorSequenceKeypoint.new(1, Color3.fromRGB(172, 172, 178)),
                     }), 45)
                 end
             end
