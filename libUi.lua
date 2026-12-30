@@ -16780,10 +16780,12 @@ function Library:Unload()
 end
 
 --//==================================================================//
---//  OBSIDIAN CUSTOM — FROST BLUE SKIN v3
+--//  OBSIDIAN CUSTOM — FROST BLUE SKIN v3.1
 --//  Vidro azul/preto semi-transparente + blur leve, brilho suave,
 --//  título 3D com gradiente, bordas finas e categorias compactas,
 --//  sons de clique / toggle / aba / notificação.
+--//  v3.1: corrige erro de Luau no wrapper do Notify (select(...) dentro
+--//  de função sem vararg) que fazia o loadstring retornar nil.
 --//  Mantém 100% da API original do Obsidian.
 --//==================================================================//
 do
@@ -17140,14 +17142,17 @@ do
     --// Notify com som ------------------------------------------------- //
     local OriginalNotify = Library.Notify
     function Library:Notify(...)
+        -- Pega os args ANTES do pcall: dentro do function() ... end interno
+        -- não existe vararg, e usar '...' ali é erro de compilação no Luau.
+        local Info = select(1, ...)
+        local Third = select(3, ...)
         local Result = OriginalNotify(self, ...)
         pcall(function()
-            local Info = select(1, ...)
             local HasCustomSound
             if typeof(Info) == "table" then
                 HasCustomSound = Info.SoundId ~= nil
             else
-                HasCustomSound = select(3, ...) ~= nil
+                HasCustomSound = Third ~= nil
             end
             if not HasCustomSound then
                 Skin:PlaySound("Notify")
