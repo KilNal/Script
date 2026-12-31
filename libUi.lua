@@ -12535,6 +12535,12 @@ function Library:CreateWindow(WindowInfo)
     --// Window Table \\--
     local Window = {}
     local Fading = false
+    -- MOTION FIX: estado da animacao de abrir/fechar da janela.
+    -- WindowMainRestingScale = escala "de repouso" da janela (calculada uma vez, pelo DPI).
+    -- WindowMainScaleTween / WindowFadeTween = tweens ativos (cancelados antes de resetar).
+    local WindowMainRestingScale = nil
+    local WindowMainScaleTween = nil
+    local WindowFadeTween = nil
 
     local function SetUICorner(UICorner, Corner, HalfValue)
         local Current = UICorner[Corner]
@@ -15742,7 +15748,28 @@ function Library:CreateWindow(WindowInfo)
             local FadeTime = FadeInfo.Time
 
             local MainScale = MainFrame:FindFirstChildOfClass("UIScale")
-            local BaseScale = MainScale and MainScale.Scale or 1
+
+            -- MOTION FIX: a escala de repouso e calculada UMA VEZ (pelo DPI/config),
+            -- nunca lida do valor animado. Antes o BaseScale vinha do Scale atual e o
+            -- tween de fechar (CloseScale) terminava depois do reset, deixando a janela
+            -- em BaseScale * CloseScale; a cada abre/fecha ela encolhia 7%.
+            if MainScale then
+                if Library.Scales and table.find(Library.Scales, MainScale) then
+                    WindowMainRestingScale = (tonumber(Library.DPIScale) or 1) - (tonumber(Library.ScalesOffset and Library.ScalesOffset[MainScale]) or 0)
+                elseif not WindowMainRestingScale then
+                    WindowMainRestingScale = MainScale.Scale
+                end
+            end
+            local BaseScale = WindowMainRestingScale or (MainScale and MainScale.Scale or 1)
+
+            if WindowMainScaleTween then
+                WindowMainScaleTween:Cancel()
+                WindowMainScaleTween = nil
+            end
+            if WindowFadeTween then
+                WindowFadeTween:Cancel()
+                WindowFadeTween = nil
+            end
 
             local FadeGroup = New("CanvasGroup", {
                 BackgroundTransparency = 1,
@@ -15769,10 +15796,13 @@ function Library:CreateWindow(WindowInfo)
                 RunService.Heartbeat:Wait()
                 RunService.Heartbeat:Wait()
 
-                TweenService:Create(FadeGroup, FadeInfo, {
-                    GroupTransparency = Toggled and 0 or 1,
-                    Position = UDim2.fromOffset(0, Toggled and 0 or math.floor(Slide * 0.75 + 0.5)),
-                }):Play()
+                if FadeGroup.Parent then
+                    WindowFadeTween = TweenService:Create(FadeGroup, FadeInfo, {
+                        GroupTransparency = Toggled and 0 or 1,
+                        Position = UDim2.fromOffset(0, Toggled and 0 or math.floor(Slide * 0.75 + 0.5)),
+                    })
+                    WindowFadeTween:Play()
+                end
 
                 if MainScale then
                     local ScaleInfo = TweenInfo.new(
@@ -15780,12 +15810,25 @@ function Library:CreateWindow(WindowInfo)
                         Toggled and Enum.EasingStyle.Back or Enum.EasingStyle.Quad,
                         Toggled and Enum.EasingDirection.Out or Enum.EasingDirection.In
                     )
-                    TweenService:Create(MainScale, ScaleInfo, {
+                    WindowMainScaleTween = TweenService:Create(MainScale, ScaleInfo, {
                         Scale = Toggled and BaseScale or (BaseScale * CloseScale),
-                    }):Play()
+                    })
+                    WindowMainScaleTween:Play()
                 end
 
                 task.wait(FadeTime)
+                -- Espera 1 Heartbeat extra para o tween acima terminar de vez; depois
+                -- cancela qualquer tween restante ANTES de fixar a escala de repouso.
+                RunService.Heartbeat:Wait()
+
+                if WindowMainScaleTween then
+                    WindowMainScaleTween:Cancel()
+                    WindowMainScaleTween = nil
+                end
+                if WindowFadeTween then
+                    WindowFadeTween:Cancel()
+                    WindowFadeTween = nil
+                end
 
                 Fading = false
                 if Library.Unloaded then
@@ -16839,6 +16882,10 @@ end
 --//  groupbox recolhe/expande animado, dropdown/keypicker/colorpicker
 --//  animados, botões e abas com hover/press e switch com pulso.
 --//  Tudo configurável em Skin.Animations (inclusive desligar cada efeito).
+--//  v4.1.1: fix do abre/fecha - a janela encolhia a cada toggle porque o tween
+--//  de fechar (CloseScale) terminava depois do reset e o proximo abre usava a
+--//  escala encolhida como base. Agora a escala de repouso vem do DPI e os
+--//  tweens sao cancelados antes de resetar (Window:Toggle).
 --//  O marcador "MONOCHROME SKIN v4.1" continua no texto de propósito,
 --//  então loaders antigos (Nebula_Mega.lua, Teste_TDH_Library.lua) seguem
 --//  aceitando esta versão sem mudar nada.
