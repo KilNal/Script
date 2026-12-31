@@ -16780,14 +16780,20 @@ function Library:Unload()
 end
 
 --//==================================================================//
---//  OBSIDIAN CUSTOM — MONOCHROME SKIN v4.1 (preto / cinza / branco)
---//  Vidro preto/cinza semi-transparente + blur leve, brilho suave,
+--//  OBSIDIAN CUSTOM — MONOCHROME SKIN v4.1 — GLASS EDITION (preto / cinza / branco)
+--//  Vidro preto/cinza semi-transparente + blur forte, brilho suave,
 --//  título 3D com gradiente, bordas finas e categorias compactas,
 --//  sons de clique / toggle / aba / notificação.
 --//  v4: paleta 100% preto/cinza/branco (sem azul) + mantém o fix do Notify
 --//  (select(...) fora do pcall) e os ajustes de tamanho/borda da v3.
 --//  v4.1: largura da sidebar/categorias reduzida (Layout.SidebarWidth,
 --//  padrão 148px em vez de 30% da janela) via Skin:ApplySidebarWidth().
+--//  GLASS: janela, container, sidebar, cards (todas as boxes), abas, botões
+--//  e watermark ficam translúcidos (Glass.*), com gradiente diagonal de
+--//  reflexo que gira devagar (GlassSheenSpeed) e BlurEffect mais forte.
+--//  O marcador "MONOCHROME SKIN v4.1" continua no texto de propósito,
+--//  então loaders antigos (Nebula_Mega.lua, Teste_TDH_Library.lua) seguem
+--//  aceitando esta versão sem mudar nada.
 --//  Mantém 100% da API original do Obsidian.
 --//==================================================================//
 do
@@ -16842,39 +16848,43 @@ do
             DarkColor = Color3.fromRGB(3, 3, 4),
         },
 
-        -- Cores mais suaves (menos "neon", sem estourar pro branco)
+        -- Cores da Glass Edition (vidro preto/cinza: topo mais claro = reflexo)
         Colors = {
-            BorderLight = Color3.fromRGB(205, 205, 210),
-            BorderMid = Color3.fromRGB(126, 126, 132),
-            BorderDeep = Color3.fromRGB(76, 76, 82),
-            Glow = Color3.fromRGB(200, 200, 206),
-            ButtonBase = Color3.fromRGB(36, 36, 40),
-            ButtonDisabled = Color3.fromRGB(42, 42, 46),
-            CardTop = Color3.fromRGB(34, 34, 38),
-            CardMid = Color3.fromRGB(20, 20, 23),
-            CardBottom = Color3.fromRGB(12, 12, 14),
-            TabTop = Color3.fromRGB(66, 66, 72),
-            TabBottom = Color3.fromRGB(34, 34, 38),
-            SubTabBase = Color3.fromRGB(32, 32, 36),
-            WindowTop = Color3.fromRGB(30, 30, 34),
-            WindowMid = Color3.fromRGB(14, 14, 16),
-            WindowBottom = Color3.fromRGB(6, 6, 8),
-            ContainerBase = Color3.fromRGB(12, 12, 14),
-            SidebarBase = Color3.fromRGB(8, 8, 10),
-            WatermarkBg = Color3.fromRGB(28, 28, 32),
+            BorderLight = Color3.fromRGB(225, 225, 232),
+            BorderMid = Color3.fromRGB(140, 140, 150),
+            BorderDeep = Color3.fromRGB(76, 76, 84),
+            Glow = Color3.fromRGB(214, 214, 224),
+            ButtonBase = Color3.fromRGB(42, 42, 48),
+            ButtonDisabled = Color3.fromRGB(46, 46, 52),
+            CardTop = Color3.fromRGB(104, 104, 118),
+            CardMid = Color3.fromRGB(40, 40, 48),
+            CardBottom = Color3.fromRGB(12, 12, 16),
+            TabTop = Color3.fromRGB(98, 98, 110),
+            TabBottom = Color3.fromRGB(38, 38, 44),
+            SubTabBase = Color3.fromRGB(34, 34, 40),
+            WindowTop = Color3.fromRGB(92, 92, 106),
+            WindowMid = Color3.fromRGB(26, 26, 34),
+            WindowBottom = Color3.fromRGB(6, 6, 10),
+            ContainerBase = Color3.fromRGB(14, 14, 18),
+            SidebarBase = Color3.fromRGB(10, 10, 14),
+            WatermarkBg = Color3.fromRGB(32, 32, 38),
         },
 
-        -- Transparência (vidro). 0 = opaco, 1 = invisível.
+        -- GLASS: transparência do vidro. 0 = opaco, 1 = invisível.
+        -- Quanto maior, mais o fundo (borrado pelo BlurEffect) aparece.
         Glass = {
-            Window = 0.1,
-            Container = 0.5,
-            Sidebar = 0.55,
-            Card = 0.2,
+            Window = 0.30,
+            Container = 0.74,
+            Sidebar = 0.70,
+            Card = 0.52,
+            Watermark = 0.38,
         },
+        -- Velocidade (graus/seg) do reflexo que gira devagar no vidro. 0 = parado.
+        GlassSheenSpeed = 9,
 
-        -- Blur leve do mundo enquanto a UI está aberta (efeito vidro fosco).
+        -- Blur do mundo enquanto a UI está aberta (efeito vidro fosco).
         BlurEnabled = true,
-        BlurSize = 12,
+        BlurSize = 18,
 
         -- Sons (todos assets públicos / Open Use)
         SoundsEnabled = true,
@@ -17647,13 +17657,20 @@ do
         Animate(GlowGrad, 28, math.random(0, 360))
 
         if Frame:IsA("Frame") and Frame.BackgroundTransparency < 0.95 then
+            -- GLASS: card translúcido + gradiente diagonal de reflexo que gira
+            -- devagar (o fundo borrado aparece atraves do card).
             Frame.BackgroundColor3 = Color3.new(1, 1, 1)
             Frame.BackgroundTransparency = self.Glass.Card
-            AddGradient(Frame, "FrostCardBackground", ColorSequence.new({
+            local CardGrad = AddGradient(Frame, "FrostCardBackground", ColorSequence.new({
                 ColorSequenceKeypoint.new(0, self.Colors.CardTop),
-                ColorSequenceKeypoint.new(0.35, self.Colors.CardMid),
-                ColorSequenceKeypoint.new(1, self.Colors.CardBottom),
-            }), 90)
+                ColorSequenceKeypoint.new(0.12, self.Colors.CardMid),
+                ColorSequenceKeypoint.new(0.55, self.Colors.CardBottom),
+                ColorSequenceKeypoint.new(0.88, self.Colors.CardBottom),
+                ColorSequenceKeypoint.new(1, self.Colors.CardMid),
+            }), 122)
+            if (self.GlassSheenSpeed or 0) > 0 then
+                Animate(CardGrad, self.GlassSheenSpeed, math.random(0, 360))
+            end
             Keep(Frame, function()
                 Frame.BackgroundColor3 = Color3.new(1, 1, 1)
                 if Frame.BackgroundTransparency > Skin.Glass.Card + 0.05 then
@@ -17683,7 +17700,7 @@ do
 
         Label.TextColor3 = Color3.new(1, 1, 1)
         Label.BackgroundColor3 = self.Colors.WatermarkBg
-        Label.BackgroundTransparency = 0.12
+        Label.BackgroundTransparency = self.Glass.Watermark or 0.38
         AddGradient(Label, "FrostWatermarkGradient", ColorSequence.new({
             ColorSequenceKeypoint.new(0, Color3.fromRGB(192, 192, 198)),
             ColorSequenceKeypoint.new(0.5, Color3.fromRGB(250, 250, 252)),
@@ -17716,7 +17733,7 @@ do
         Keep(Label, function()
             Label.TextColor3 = Color3.new(1, 1, 1)
             Label.BackgroundColor3 = Skin.Colors.WatermarkBg
-            Label.BackgroundTransparency = 0.12
+            Label.BackgroundTransparency = Skin.Glass.Watermark or 0.38
             Border.Color = Color3.new(1, 1, 1)
             Border.Thickness = Skin.Border.WatermarkThickness
         end)
@@ -17843,14 +17860,20 @@ do
             end
         end)
 
-        -- Fundo vidro preto/cinza: gradiente + transparência
+        -- GLASS: fundo da LIB em vidro (gradiente diagonal com reflexo no topo
+        -- + transparencia; o blur do mundo aparece atraves da janela).
         MainFrame.BackgroundColor3 = Color3.new(1, 1, 1)
         MainFrame.BackgroundTransparency = self.Glass.Window
-        AddGradient(MainFrame, "FrostWindowBackground", ColorSequence.new({
+        local WindowGrad = AddGradient(MainFrame, "FrostWindowBackground", ColorSequence.new({
             ColorSequenceKeypoint.new(0, self.Colors.WindowTop),
-            ColorSequenceKeypoint.new(0.45, self.Colors.WindowMid),
-            ColorSequenceKeypoint.new(1, self.Colors.WindowBottom),
-        }), 90)
+            ColorSequenceKeypoint.new(0.14, self.Colors.WindowMid),
+            ColorSequenceKeypoint.new(0.55, self.Colors.WindowBottom),
+            ColorSequenceKeypoint.new(0.88, self.Colors.WindowBottom),
+            ColorSequenceKeypoint.new(1, self.Colors.WindowMid),
+        }), 118)
+        if (self.GlassSheenSpeed or 0) > 0 then
+            Animate(WindowGrad, self.GlassSheenSpeed, math.random(0, 360))
+        end
         Keep(MainFrame, function()
             MainFrame.BackgroundColor3 = Color3.new(1, 1, 1)
             MainFrame.BackgroundTransparency = Skin.Glass.Window
@@ -17858,20 +17881,30 @@ do
 
         local Container = MainFrame:FindFirstChild("Container")
         if Container then
-            Container.BackgroundColor3 = self.Colors.ContainerBase
+            Container.BackgroundColor3 = Color3.new(1, 1, 1)
             Container.BackgroundTransparency = self.Glass.Container
+            AddGradient(Container, "FrostContainerGlass", ColorSequence.new({
+                ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 30, 38)),
+                ColorSequenceKeypoint.new(0.5, Color3.fromRGB(14, 14, 18)),
+                ColorSequenceKeypoint.new(1, Color3.fromRGB(6, 6, 10)),
+            }), 90)
             Keep(Container, function()
-                Container.BackgroundColor3 = Skin.Colors.ContainerBase
+                Container.BackgroundColor3 = Color3.new(1, 1, 1)
                 Container.BackgroundTransparency = Skin.Glass.Container
             end)
         end
 
         local TabsFrame = MainFrame:FindFirstChildWhichIsA("ScrollingFrame")
         if TabsFrame then
-            TabsFrame.BackgroundColor3 = self.Colors.SidebarBase
+            TabsFrame.BackgroundColor3 = Color3.new(1, 1, 1)
             TabsFrame.BackgroundTransparency = self.Glass.Sidebar
+            AddGradient(TabsFrame, "FrostSidebarGlass", ColorSequence.new({
+                ColorSequenceKeypoint.new(0, Color3.fromRGB(34, 34, 42)),
+                ColorSequenceKeypoint.new(0.45, Color3.fromRGB(14, 14, 18)),
+                ColorSequenceKeypoint.new(1, Color3.fromRGB(6, 6, 10)),
+            }), 90)
             Keep(TabsFrame, function()
-                TabsFrame.BackgroundColor3 = Skin.Colors.SidebarBase
+                TabsFrame.BackgroundColor3 = Color3.new(1, 1, 1)
                 TabsFrame.BackgroundTransparency = Skin.Glass.Sidebar
             end)
             local Layout = TabsFrame:FindFirstChildOfClass("UIListLayout")
@@ -17951,6 +17984,11 @@ do
         end)
         return Window
     end
+
+    --// Diagnostico: confirma no console que a skin GLASS carregou.
+    pcall(function()
+        print("[FrostSkin] Monochrome Skin v4.1 GLASS carregada (blur " .. tostring(Skin.BlurSize) .. ", janela " .. tostring(Skin.Glass.Window) .. ", card " .. tostring(Skin.Glass.Card) .. ")")
+    end)
 end
 
 
