@@ -7393,6 +7393,10 @@ do
         end
 
         local function InitEvents(Button)
+            if Library.FrostSkin and Library.FrostSkin.BindHoverPress then
+                Library.FrostSkin:BindHoverPress(Button.Base)
+            end
+
             table.insert(Button.Connections, Button.Base.MouseEnter:Connect(function()
                 if Button.Disabled then
                     return
@@ -15728,10 +15732,23 @@ function Library:CreateWindow(WindowInfo)
             local Toggled = Library.Toggled
             Fading = true
 
+            -- MOTION: fade (CanvasGroup) + slide (FadeGroup.Position) + scale
+            -- (MainScale). A skin ajusta os valores em Skin.Animations.
+            local SkinAnim = Library.FrostSkin and Library.FrostSkin.Animations or nil
+            local Slide = tonumber(SkinAnim and SkinAnim.WindowSlide) or 14
+            local OpenScale = tonumber(SkinAnim and SkinAnim.WindowScale) or 0.9
+            local CloseScale = tonumber(SkinAnim and SkinAnim.WindowScaleClose) or 0.93
+            local FadeInfo = Library.WindowAnimationInfo or TweenInfo.new(0.34, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+            local FadeTime = FadeInfo.Time
+
+            local MainScale = MainFrame:FindFirstChildOfClass("UIScale")
+            local BaseScale = MainScale and MainScale.Scale or 1
+
             local FadeGroup = New("CanvasGroup", {
                 BackgroundTransparency = 1,
                 GroupTransparency = Toggled and 1 or 0,
                 Name = "MainFade",
+                Position = UDim2.fromOffset(0, Toggled and Slide or 0),
                 Size = UDim2.fromScale(1, 1),
                 ZIndex = MainFrame.ZIndex,
                 Parent = ScreenGui,
@@ -15740,16 +15757,43 @@ function Library:CreateWindow(WindowInfo)
             MainFrame.Visible = true
             MainFrame.Parent = FadeGroup
 
+            if MainScale then
+                if Toggled then
+                    MainScale.Scale = BaseScale * OpenScale
+                else
+                    MainScale.Scale = BaseScale
+                end
+            end
+
             task.spawn(function()
                 RunService.Heartbeat:Wait()
                 RunService.Heartbeat:Wait()
 
-                TweenService:Create(FadeGroup, Library.WindowAnimationInfo, { GroupTransparency = Toggled and 0 or 1 }):Play()
-                task.wait(Library.WindowAnimationInfo.Time)
+                TweenService:Create(FadeGroup, FadeInfo, {
+                    GroupTransparency = Toggled and 0 or 1,
+                    Position = UDim2.fromOffset(0, Toggled and 0 or math.floor(Slide * 0.75 + 0.5)),
+                }):Play()
+
+                if MainScale then
+                    local ScaleInfo = TweenInfo.new(
+                        FadeTime,
+                        Toggled and Enum.EasingStyle.Back or Enum.EasingStyle.Quad,
+                        Toggled and Enum.EasingDirection.Out or Enum.EasingDirection.In
+                    )
+                    TweenService:Create(MainScale, ScaleInfo, {
+                        Scale = Toggled and BaseScale or (BaseScale * CloseScale),
+                    }):Play()
+                end
+
+                task.wait(FadeTime)
 
                 Fading = false
                 if Library.Unloaded then
                     return
+                end
+
+                if MainScale then
+                    MainScale.Scale = BaseScale
                 end
 
                 MainFrame.Visible = Library.Toggled
@@ -16780,7 +16824,7 @@ function Library:Unload()
 end
 
 --//==================================================================//
---//  OBSIDIAN CUSTOM — MONOCHROME SKIN v4.1 — GLASS EDITION (preto / cinza / branco)
+--//  OBSIDIAN CUSTOM — MONOCHROME SKIN v4.1 — GLASS + MOTION EDITION (preto / cinza / branco)
 --//  Vidro preto/cinza semi-transparente + blur forte, brilho suave,
 --//  título 3D com gradiente, bordas finas e categorias compactas,
 --//  sons de clique / toggle / aba / notificação.
@@ -16791,6 +16835,10 @@ end
 --//  GLASS: janela, container, sidebar, cards (todas as boxes), abas, botões
 --//  e watermark ficam translúcidos (Glass.*), com gradiente diagonal de
 --//  reflexo que gira devagar (GlassSheenSpeed) e BlurEffect mais forte.
+--//  MOTION: abre/fecha com fade + slide + scale, troca de aba desliza,
+--//  groupbox recolhe/expande animado, dropdown/keypicker/colorpicker
+--//  animados, botões e abas com hover/press e switch com pulso.
+--//  Tudo configurável em Skin.Animations (inclusive desligar cada efeito).
 --//  O marcador "MONOCHROME SKIN v4.1" continua no texto de propósito,
 --//  então loaders antigos (Nebula_Mega.lua, Teste_TDH_Library.lua) seguem
 --//  aceitando esta versão sem mudar nada.
@@ -16886,6 +16934,37 @@ do
         BlurEnabled = true,
         BlurSize = 18,
 
+        -- MOTION: animacoes da lib + da skin. false desliga cada uma.
+        Animations = {
+            -- Flags originais da Lib (aplicadas em Templates.Window ao carregar)
+            ToggleWindow = true,   -- abrir/fechar (fade + slide + scale)
+            TabSwitch = true,      -- troca de aba desliza
+            Groupbox = true,       -- recolher/expandir com tween
+            Dropdown = true,       -- dropdown/colorpicker abre/fecha animado
+            KeyPicker = true,
+            ColorPicker = true,
+
+            -- Animacoes proprias da skin
+            HoverScale = true,     -- botoes crescem de leve no hover
+            PressScale = true,     -- botoes afundam no clique
+            TabScale = true,       -- abas da sidebar/sub-abas com hover/ativo
+            TogglePulse = true,    -- switch da um pulso ao clicar
+
+            -- Intensidades / tempos (pode ajustar sem medo)
+            HoverAmount = 1.035,
+            PressAmount = 0.965,
+            TabHoverAmount = 1.02,
+            TabActiveAmount = 1.03,
+            TogglePulseAmount = 1.12,
+            WindowTime = 0.34,     -- duracao do abre/fecha (segundos)
+            WindowScale = 0.90,    -- escala inicial ao abrir (1 = sem scale)
+            WindowScaleClose = 0.93,
+            WindowSlide = 14,      -- px de slide ao abrir/fechar
+            TabTime = 0.24,        -- duracao do swipe entre abas
+            TabSwipeOffset = 24,   -- px que o conteudo desliza
+            TabSwipeFrom = "bottom",
+        },
+
         -- Sons (todos assets públicos / Open Use)
         SoundsEnabled = true,
         SoundsVolume = 1,
@@ -16894,6 +16973,8 @@ do
             Tab = { Id = "rbxassetid://15675032796", Volume = 0.4, Speed = 1 },       -- Roblox_UI_Small_Click
             ToggleOn = { Id = "rbxassetid://15675032796", Volume = 0.5, Speed = 1.3 },
             ToggleOff = { Id = "rbxassetid://15675032796", Volume = 0.35, Speed = 0.8 },
+            WindowOpen = { Id = "rbxassetid://15675059323", Volume = 0.45, Speed = 1.18 },
+            WindowClose = { Id = "rbxassetid://15675059323", Volume = 0.38, Speed = 0.82 },
             Notify = { Id = "rbxassetid://9126073001", Volume = 0.55, Speed = 1 },    -- Synth Sparkle Tone (ding)
         },
         SoundObjects = {},
@@ -16903,6 +16984,8 @@ do
         Outlined = setmetatable({}, { __mode = "k" }),
         Keeps = setmetatable({}, { __mode = "k" }),
         SoundBound = setmetatable({}, { __mode = "k" }),
+        MotionBound = setmetatable({}, { __mode = "k" }),
+        PulseGen = setmetatable({}, { __mode = "k" }),
         WindowStrokes = setmetatable({}, { __mode = "k" }),
 
         Blur = nil,
@@ -16967,6 +17050,37 @@ do
         })
     end
 
+    local function GetUIScale(Obj)
+        local Scale = Obj:FindFirstChildOfClass("UIScale")
+        if not Scale then
+            Scale = Instance.new("UIScale")
+            Scale.Name = "FrostAnimScale"
+            Scale.Scale = 1
+            Scale.Parent = Obj
+        end
+        return Scale
+    end
+
+    -- Escala base do objeto (respeita o DPI / escala que a Lib ja usa).
+    local function ScaleBase(Scale)
+        if Library.Scales and table.find(Library.Scales, Scale) then
+            return (tonumber(Library.DPIScale) or 1) - (tonumber(Library.ScalesOffset[Scale]) or 0)
+        end
+        return 1
+    end
+
+    local function TweenToScale(Obj, Target, Time, Style, Direction)
+        local Scale = GetUIScale(Obj)
+        local Info = TweenInfo.new(
+            Time or 0.14,
+            Style or Enum.EasingStyle.Quad,
+            Direction or Enum.EasingDirection.Out
+        )
+        local Tween = TweenService:Create(Scale, Info, { Scale = Target })
+        Tween:Play()
+        return Tween
+    end
+
     --// Sons ---------------------------------------------------------- //
     function Skin:SetupSounds()
         local Gui = Library.ScreenGui
@@ -17010,6 +17124,183 @@ do
         pcall(function()
             Snd:Play()
         end)
+    end
+
+    --// Animacoes (abre/fecha, hover, press, pulso...) -------------- //
+    function Skin:ApplyAnimationSettings()
+        local A = self.Animations or {}
+
+        -- Flags originais da Lib: aplica no template para valer nos proximos
+        -- CreateWindow (quem passar Animations = {...} no CreateWindow manda).
+        local Template = Templates and Templates.Window
+        if Template then
+            if type(Template.Animations) ~= "table" then
+                Template.Animations = {}
+            end
+            for _, Key in ipairs({ "ToggleWindow", "TabSwitch", "Groupbox", "Dropdown", "KeyPicker", "ColorPicker" }) do
+                Template.Animations[Key] = A[Key] ~= false
+            end
+            Template.TabTransitionTime = tonumber(A.TabTime) or 0.24
+            Template.TabSwipeOffset = tonumber(A.TabSwipeOffset) or 24
+            Template.TabSwipeFrom = A.TabSwipeFrom or "bottom"
+        end
+
+        -- Janela atual (se ja existir): reforca as flags e os tempos.
+        if type(Library.Animations) == "table" then
+            for _, Key in ipairs({ "ToggleWindow", "TabSwitch", "Groupbox", "Dropdown", "KeyPicker", "ColorPicker" }) do
+                Library.Animations[Key] = A[Key] ~= false
+            end
+        end
+
+        Library.TabTransitionInfo = TweenInfo.new(
+            tonumber(A.TabTime) or 0.24,
+            Enum.EasingStyle.Quad,
+            Enum.EasingDirection.Out
+        )
+        Library.TabSwipeOffset = math.max(1, tonumber(A.TabSwipeOffset) or 24)
+        Library.TabSwipeFrom = A.TabSwipeFrom or "bottom"
+        Library.WindowAnimationInfo = TweenInfo.new(
+            tonumber(A.WindowTime) or 0.34,
+            Enum.EasingStyle.Quint,
+            Enum.EasingDirection.Out
+        )
+    end
+
+    function Skin:BindHoverPress(Button)
+        local A = self.Animations or {}
+        if not (A.HoverScale or A.PressScale) then
+            return
+        end
+        if self.MotionBound[Button] then
+            return
+        end
+        self.MotionBound[Button] = true
+
+        local Hovering = false
+        local Pressing = false
+        local function Apply(Time, Style, Direction)
+            local Scale = GetUIScale(Button)
+            local Base = ScaleBase(Scale)
+            local Factor = 1
+            if Button.Active ~= false then
+                if Pressing and A.PressScale then
+                    Factor = tonumber(A.PressAmount) or 0.965
+                elseif Hovering and A.HoverScale then
+                    Factor = tonumber(A.HoverAmount) or 1.035
+                end
+            end
+            TweenToScale(Button, Base * Factor, Time or 0.14, Style, Direction)
+        end
+
+        Button.MouseEnter:Connect(function()
+            Hovering = true
+            Apply(0.14)
+        end)
+        Button.MouseLeave:Connect(function()
+            Hovering = false
+            Pressing = false
+            Apply(0.16)
+        end)
+        Button:GetPropertyChangedSignal("Active"):Connect(function()
+            if Button.Active == false then
+                Hovering = false
+                Pressing = false
+                Apply(0.14)
+            end
+        end)
+        if A.PressScale then
+            Button.MouseButton1Down:Connect(function()
+                if Button.Active == false then
+                    return
+                end
+                Pressing = true
+                Apply(0.08, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+            end)
+            Button.MouseButton1Up:Connect(function()
+                Pressing = false
+                Apply(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+            end)
+        end
+    end
+
+    function Skin:BindTabMotion(Button, InvertActive)
+        local A = self.Animations or {}
+        if not A.TabScale or self.MotionBound[Button] then
+            return
+        end
+        self.MotionBound[Button] = true
+
+        local Hovering = false
+        local function IsActive()
+            local T = Button.BackgroundTransparency
+            if InvertActive then
+                return T > 0.5
+            end
+            return T < 0.5
+        end
+        local Active = IsActive()
+
+        local function Apply(Time, Style, Direction)
+            local Scale = GetUIScale(Button)
+            local Base = ScaleBase(Scale)
+            local Factor = 1
+            if Active then
+                Factor = tonumber(A.TabActiveAmount) or 1.03
+            elseif Hovering then
+                Factor = tonumber(A.TabHoverAmount) or 1.02
+            end
+            TweenToScale(Button, Base * Factor, Time or 0.16, Style, Direction)
+        end
+
+        Button.MouseEnter:Connect(function()
+            Hovering = true
+            Apply(0.14)
+        end)
+        Button.MouseLeave:Connect(function()
+            Hovering = false
+            Apply(0.16)
+        end)
+        Button:GetPropertyChangedSignal("BackgroundTransparency"):Connect(function()
+            local Now = IsActive()
+            if Now ~= Active then
+                Active = Now
+                Apply(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+            end
+        end)
+    end
+
+    function Skin:PulseSwitch(Switch)
+        local A = self.Animations or {}
+        if not A.TogglePulse then
+            return
+        end
+        local Scale = GetUIScale(Switch)
+        local Base = ScaleBase(Scale)
+        local Amount = tonumber(A.TogglePulseAmount) or 1.12
+        local Seq = (self.PulseGen[Switch] or 0) + 1
+        self.PulseGen[Switch] = Seq
+        TweenToScale(Switch, Base * Amount, 0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+        task.delay(0.1, function()
+            if self.PulseGen[Switch] ~= Seq or not Scale.Parent then
+                return
+            end
+            TweenToScale(Switch, Base, 0.26, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+        end)
+    end
+
+    function Skin:HookWindowToggle(Window)
+        if not Window or typeof(Window.Toggle) ~= "function" or self.ToggleHooked == Window then
+            return
+        end
+        self.ToggleHooked = Window
+        local OriginalToggle = Window.Toggle
+        function Window:Toggle(Value)
+            local Was = Library.Toggled
+            OriginalToggle(self, Value)
+            if Library.Toggled ~= Was then
+                Skin:PlaySound(Library.Toggled and "WindowOpen" or "WindowClose")
+            end
+        end
     end
 
     --// Blur (vidro fosco) ------------------------------------------- //
@@ -17488,6 +17779,7 @@ do
         Button.MouseButton1Click:Connect(function()
             Skin:PlaySound("Tab")
         end)
+        self:BindTabMotion(Button, false)
 
         Keep(Button, function()
             ApplySize()
@@ -17519,6 +17811,7 @@ do
         Button.MouseButton1Click:Connect(function()
             Skin:PlaySound("Tab")
         end)
+        self:BindTabMotion(Button, true)
 
         Keep(Button, function()
             Button.BackgroundColor3 = Skin.Colors.SubTabBase
@@ -17575,6 +17868,7 @@ do
             end
             Skin:PlaySound("Click")
         end)
+        self:BindHoverPress(Button)
 
         Keep(Button, function()
             Button.BackgroundColor3 = BaseColor()
@@ -17608,6 +17902,7 @@ do
         end
         self.SoundBound[Button] = true
         Button.MouseButton1Click:Connect(function()
+            Skin:PulseSwitch(Switch)
             task.defer(function()
                 task.wait()
                 local On = false
@@ -17973,6 +18268,13 @@ do
                 end)
             end)
         end
+
+        -- Som de abrir/fechar (a animacao em si fica no Window:Toggle).
+        self:HookWindowToggle(Window)
+        if Library.Toggled then
+            -- AutoShow roda dentro do CreateWindow, antes deste hook.
+            self:PlaySound("WindowOpen")
+        end
     end
 
     --// Hook do CreateWindow ----------------------------------------- //
@@ -17985,9 +18287,14 @@ do
         return Window
     end
 
-    --// Diagnostico: confirma no console que a skin GLASS carregou.
+    --// Aplica as flags de animacao no template da Lib (antes de qualquer CreateWindow).
     pcall(function()
-        print("[FrostSkin] Monochrome Skin v4.1 GLASS carregada (blur " .. tostring(Skin.BlurSize) .. ", janela " .. tostring(Skin.Glass.Window) .. ", card " .. tostring(Skin.Glass.Card) .. ")")
+        Skin:ApplyAnimationSettings()
+    end)
+
+    --// Diagnostico: confirma no console que a skin GLASS + MOTION carregou.
+    pcall(function()
+        print("[FrostSkin] Monochrome Skin v4.1 GLASS + MOTION carregada (blur " .. tostring(Skin.BlurSize) .. ", janela " .. tostring(Skin.Glass.Window) .. ", card " .. tostring(Skin.Glass.Card) .. ", anim " .. tostring(Skin.Animations.ToggleWindow ~= false) .. ")")
     end)
 end
 
